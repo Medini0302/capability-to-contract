@@ -29,6 +29,15 @@ function toINR(usd: number | string | null | undefined): number {
   return Math.round(numericValue * USD_TO_INR);
 }
 
+function generateAccessCode(): string {
+  const randomBytes = new Uint8Array(4);
+  crypto.getRandomValues(randomBytes);
+  return Array.from(randomBytes, (b) => b.toString(36).padStart(2, '0'))
+    .join('')
+    .substring(0, 6)
+    .toUpperCase();
+}
+
 export default function ProposalBuilderPage() {
   const router = useRouter();
   const [blocks, setBlocks] = useState<CapabilityBlock[]>([]);
@@ -122,7 +131,7 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
       return;
     }
 
-    const accessCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+    const accessCode = generateAccessCode();
     const { data: roomData, error: roomError } = await supabase
       .from('deal_rooms')
       .insert({

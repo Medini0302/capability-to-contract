@@ -11,13 +11,23 @@ interface CapabilityBlock {
   title: string;
   summary?: string | null;
   estimated_price?: number | string | null;
-  [key: string]: unknown;
+}
+
+interface ProposalRecord {
+  id: string;
+}
+
+interface DealRoomRecord {
+  id: string;
 }
 
 const USD_TO_INR = 93;
 
-const toINR = (usd: number | string | null | undefined): number =>
-  Math.round(Number(usd || 0) * USD_TO_INR);
+function toINR(usd: number | string | null | undefined): number {
+  const numericValue = typeof usd === 'number' ? usd : Number(usd ?? 0);
+  if (Number.isNaN(numericValue)) return 0;
+  return Math.round(numericValue * USD_TO_INR);
+}
 
 export default function ProposalBuilderPage() {
   const router = useRouter();
@@ -29,13 +39,21 @@ export default function ProposalBuilderPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    let active = true;
+
     async function loadBlocks() {
       const { data, error } = await supabase.from('capability_blocks').select('*');
-      if (!error && data) {
+      if (!active) return;
+      if (!error && Array.isArray(data)) {
         setBlocks(data as CapabilityBlock[]);
       }
     }
-    loadBlocks();
+
+    void loadBlocks();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const toggleBlock = (id: string) => {
@@ -50,15 +68,25 @@ export default function ProposalBuilderPage() {
   const handleCreateDealRoom = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (selectedBlocks.length === 0) {
-      alert('Please select at least one capability block.');
+      window.alert('Please select at least one capability block.');
       return;
     }
+
     setLoading(true);
 
     const selectedBlocksInINR = selectedBlocks.map((b) => ({
       ...b,
       estimated_price: toINR(b.estimated_price),
     }));
+
+    const scopeLines = selectedBlocksInINR
+      .map((b, i) => {
+        const blockLabel = (b.block_type || 'CAPABILITY').toUpperCase();
+        const formattedPrice = Number(b.estimated_price || 0).toLocaleString('en-IN');
+        const summaryText = b.summary || '';
+        return `${i + 1}. [${blockLabel}] ${b.title} - ₹${formattedPrice}\n   ${summaryText}`;
+      })
+      .join('\n\n');
 
     const contractText = `MASTER SERVICES AGREEMENT & PROPOSAL
 Agency: ApexCloud Consulting
@@ -67,18 +95,11 @@ Proposal: ${title}
 Total Value: ₹${totalAmount.toLocaleString('en-IN')}
 
 INCLUDED SCOPE & CAPABILITIES:
-${selectedBlocksInINR
-  .map(
-    (b, i) =>
-      `${i + 1}. [${(b.block_type || 'CAPABILITY').toUpperCase()}] ${b.title} - ₹${Number(
-        b.estimated_price || 0
-      ).toLocaleString('en-IN')}\n   ${b.summary || ''}`
-  )
-  .join('\n\n')}
+${scopeLines}
 
 TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographic hash.`;
 
-    const { data: proposal, error: propError } = await supabase
+    const { data: proposalData, error: propError } = await supabase
       .from('proposals')
       .insert({
         agency_id: '11111111-1111-1111-1111-111111111111',
@@ -90,27 +111,31 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
         contract_text: contractText,
         status: 'sent',
       })
-      .select()
+      .select('id')
       .single();
 
+    const proposal = proposalData as ProposalRecord | null;
+
     if (propError || !proposal) {
-      alert('Error creating proposal: ' + propError?.message);
+      window.alert(`Error creating proposal: ${propError?.message ?? 'Unknown error'}`);
       setLoading(false);
       return;
     }
 
     const accessCode = Math.random().toString(36).substring(2, 8).toUpperCase();
-    const { data: room, error: roomError } = await supabase
+    const { data: roomData, error: roomError } = await supabase
       .from('deal_rooms')
       .insert({
         proposal_id: proposal.id,
         access_code: accessCode,
       })
-      .select()
+      .select('id')
       .single();
 
+    const room = roomData as DealRoomRecord | null;
+
     if (roomError || !room) {
-      alert('Error creating deal room: ' + roomError?.message);
+      window.alert(`Error creating deal room: ${roomError?.message ?? 'Unknown error'}`);
       setLoading(false);
       return;
     }

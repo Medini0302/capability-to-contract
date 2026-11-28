@@ -1,16 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Check, FilePlus2, Loader2 } from 'lucide-react';
 
+interface CapabilityBlock {
+  id: string;
+  block_type?: string | null;
+  title: string;
+  summary?: string | null;
+  estimated_price?: number | string | null;
+  [key: string]: unknown;
+}
+
 const USD_TO_INR = 93;
-const toINR = (usd: any) => Math.round(Number(usd || 0) * USD_TO_INR);
+
+const toINR = (usd: number | string | null | undefined): number =>
+  Math.round(Number(usd || 0) * USD_TO_INR);
 
 export default function ProposalBuilderPage() {
   const router = useRouter();
-  const [blocks, setBlocks] = useState<any[]>([]);
+  const [blocks, setBlocks] = useState<CapabilityBlock[]>([]);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [title, setTitle] = useState('Q4 Cloud & Full-Stack Modernization Proposal');
   const [clientName, setClientName] = useState('Acme Corp');
@@ -18,9 +29,13 @@ export default function ProposalBuilderPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    supabase.from('capability_blocks').select('*').then(({ data }) => {
-      if (data) setBlocks(data);
-    });
+    async function loadBlocks() {
+      const { data, error } = await supabase.from('capability_blocks').select('*');
+      if (!error && data) {
+        setBlocks(data as CapabilityBlock[]);
+      }
+    }
+    loadBlocks();
   }, []);
 
   const toggleBlock = (id: string) => {
@@ -32,7 +47,7 @@ export default function ProposalBuilderPage() {
   const selectedBlocks = blocks.filter((b) => selectedIds.includes(b.id));
   const totalAmount = selectedBlocks.reduce((sum, b) => sum + toINR(b.estimated_price), 0);
 
-  const handleCreateDealRoom = async (e: React.FormEvent) => {
+  const handleCreateDealRoom = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (selectedBlocks.length === 0) {
       alert('Please select at least one capability block.');
@@ -52,7 +67,14 @@ Proposal: ${title}
 Total Value: ₹${totalAmount.toLocaleString('en-IN')}
 
 INCLUDED SCOPE & CAPABILITIES:
-${selectedBlocksInINR.map((b, i) => `${i + 1}. [${b.block_type.toUpperCase()}] ${b.title} - ₹${Number(b.estimated_price).toLocaleString('en-IN')}\n   ${b.summary}`).join('\n\n')}
+${selectedBlocksInINR
+  .map(
+    (b, i) =>
+      `${i + 1}. [${(b.block_type || 'CAPABILITY').toUpperCase()}] ${b.title} - ₹${Number(
+        b.estimated_price || 0
+      ).toLocaleString('en-IN')}\n   ${b.summary || ''}`
+  )
+  .join('\n\n')}
 
 TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographic hash.`;
 
@@ -138,7 +160,9 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
         </div>
 
         <div>
-          <h2 className="font-semibold mb-3">Select Capability Blocks ({selectedIds.length} selected)</h2>
+          <h2 className="font-semibold mb-3">
+            Select Capability Blocks ({selectedIds.length} selected)
+          </h2>
           <div className="grid md:grid-cols-2 gap-3">
             {blocks.map((block) => {
               const isSelected = selectedIds.includes(block.id);
@@ -156,13 +180,15 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
                   <div className="flex items-start justify-between gap-2">
                     <div>
                       <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600">
-                        {block.block_type.replace('_', ' ')}
+                        {(block.block_type || 'capability').replace(/_/g, ' ')}
                       </span>
                       <h3 className="font-semibold">{block.title}</h3>
                     </div>
                     <div
                       className={`w-5 h-5 rounded flex items-center justify-center border ${
-                        isSelected ? 'bg-indigo-600 border-indigo-600 text-white' : 'border-slate-300'
+                        isSelected
+                          ? 'bg-indigo-600 border-indigo-600 text-white'
+                          : 'border-slate-300'
                       }`}
                     >
                       {isSelected && <Check className="w-3.5 h-3.5" />}
@@ -190,7 +216,11 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
             disabled={loading}
             className="inline-flex items-center gap-2 bg-indigo-500 hover:bg-indigo-600 px-6 py-3 rounded-xl font-semibold transition disabled:opacity-50"
           >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <FilePlus2 className="w-4 h-4" />}
+            {loading ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : (
+              <FilePlus2 className="w-4 h-4" />
+            )}
             Generate Digital Deal Room
           </button>
         </div>

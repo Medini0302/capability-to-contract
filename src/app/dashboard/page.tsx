@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -12,23 +14,27 @@ import {
   RefreshCw,
 } from 'lucide-react';
 
-interface ProposalRow {
+interface RawProposal {
   id: string;
   title?: string | null;
   client_name?: string | null;
+  clientName?: string | null;
   client_email?: string | null;
+  clientEmail?: string | null;
   total_amount?: number | string | null;
+  totalAmount?: number | string | null;
   status?: string | null;
   created_at?: string | null;
 }
 
-interface DealRoomRow {
+interface RawDealRoom {
   id: string;
   proposal_id?: string | null;
+  proposalId?: string | null;
   access_code?: string | null;
   otp_verified?: boolean | null;
   signed_at?: string | null;
-  proposals?: ProposalRow | ProposalRow[] | null;
+  proposals?: RawProposal | RawProposal[] | null;
 }
 
 interface BuyerSummary {
@@ -53,144 +59,124 @@ interface ProposalSummaryItem {
 }
 
 function formatINR(amount: number): string {
-  const safeAmount = Number.isFinite(amount) ? Math.round(amount) : 0;
-  return `₹${safeAmount.toLocaleString('en-IN')}`;
+  const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
+  return `₹${safe.toLocaleString('en-IN')}`;
 }
 
 function parseAmount(raw: number | string | null | undefined): number {
-  const numeric = typeof raw === 'number' ? raw : Number(raw ?? 0);
-  return Number.isFinite(numeric) ? numeric : 0;
+  const n = typeof raw === 'number' ? raw : Number(raw ?? 0);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function normalizeProposal(p: RawProposal) {
+  return {
+    id: p.id,
+    title: p.title || 'Untitled Proposal',
+    clientName: (p.client_name || p.clientName || 'Unknown Buyer').trim(),
+    clientEmail: (p.client_email || p.clientEmail || '').trim(),
+    amount: parseAmount(p.total_amount ?? p.totalAmount),
+    status: p.status || 'Sent',
+  };
 }
 
 export default function DashboardPage() {
-  const [rooms, setRooms] = useState<DealRoomRow[]>([]);
-  const [standaloneProposals, setStandaloneProposals] = useState<ProposalRow[]>([]);
+  const [rooms, setRooms] = useState<RawDealRoom[]>([]);
+  const [proposals, setProposals] = useState<RawProposal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDashboardRecords = useCallback(async () => {
-    const [{ data: roomData, error: roomErr }, { data: propData, error: propErr }] =
-      await Promise.all([
-        supabase
-          .from('deal_rooms')
-          .select(
-            'id, proposal_id, access_code, otp_verified, signed_at, proposals(id, title, client_name, client_email, total_amount, status, created_at)'
-          ),
-        supabase
-          .from('proposals')
-          .select('id, title, client_name, client_email, total_amount, status, created_at'),
-      ]);
+  const fetchData = useCallback(async () => {
+    const [propRes, roomRes] = await Promise.all([
+      supabase.from('proposals').select('*'),
+      supabase.from('deal_rooms').select('*'),
+    ]);
 
-    if (roomErr || propErr) {
+    if (propRes.error || roomRes.error) {
       return {
-        rooms: [] as DealRoomRow[],
-        proposals: [] as ProposalRow[],
-        errorMessage: roomErr?.message || propErr?.message || 'Failed to load dashboard data.',
+        rooms: [] as RawDealRoom[],
+        proposals: [] as RawProposal[],
+        errorMessage:
+          propRes.error?.message ||
+          roomRes.error?.message ||
+          'Unable to fetch proposals or deal rooms from Supabase.',
       };
     }
 
     return {
-      rooms: Array.isArray(roomData) ? (roomData as DealRoomRow[]) : [],
-      proposals: Array.isArray(propData) ? (propData as ProposalRow[]) : [],
+      rooms: Array.isArray(roomRes.data) ? (roomRes.data as RawDealRoom[]) : [],
+      proposals: Array.isArray(propRes.data) ? (propRes.data as RawProposal[]) : [],
       errorMessage: null as string | null,
     };
   }, []);
 
-  const handleManualRefresh = useCallback(async () => {
+  const handleRefresh = useCallback(async () => {
     setLoading(true);
     setError(null);
-    const result = await fetchDashboardRecords();
-    if (result.errorMessage) {
-      setError(result.errorMessage);
+    const res = await fetchData();
+    if (res.errorMessage) {
+      setError(res.errorMessage);
     } else {
-      setRooms(result.rooms);
-      setStandaloneProposals(result.proposals);
+      setRooms(res.rooms);
+      setProposals(res.proposals);
     }
     setLoading(false);
-  }, [fetchDashboardRecords]);
+  }, [fetchData]);
 
   useEffect(() => {
     let active = true;
-
-    async function initLoad() {
-      const result = await fetchDashboardRecords();
+    async function init() {
+      const res = await fetchData();
       if (!active) return;
-      if (result.errorMessage) {
-        setError(result.errorMessage);
+      if (res.errorMessage) {
+        setError(res.errorMessage);
       } else {
-        setRooms(result.rooms);
-        setStandaloneProposals(result.proposals);
+        setRooms(res.rooms);
+        setProposals(res.proposals);
       }
       setLoading(false);
     }
-
-    void initLoad();
-
+    void init();
     return () => {
       active = false;
     };
-  }, [fetchDashboardRecords]);
+  }, [fetchData]);
 
   const stats = useMemo(() => {
-    const roomByProposalId = new Map<string, DealRoomRow>();
-    for (const room of rooms) {
-      if (room.proposal_id) {
-        roomByProposalId.set(room.proposal_id, room);
-      }
+    const roomByProposalId = new Map<string, RawDealRoom>();
+    for (const r of rooms) {
+      const pid = r.proposal_id || r.proposalId;
+      if (pid) roomByProposalId.set(pid, r);
     }
 
-    const proposalsList: ProposalSummaryItem[] = [];
-
-    for (const p of standaloneProposals) {
-      const matchedRoom = roomByProposalId.get(p.id);
-      const amount = parseAmount(p.total_amount);
+    const items: ProposalSummaryItem[] = proposals.map((raw) => {
+      const norm = normalizeProposal(raw);
+      const matchedRoom = roomByProposalId.get(raw.id);
       const isSigned =
         Boolean(matchedRoom?.otp_verified) ||
-        (p.status ?? '').toLowerCase() === 'signed';
+        norm.status.toLowerCase() === 'signed';
 
-      proposalsList.push({
-        id: p.id,
-        title: p.title || 'Untitled Proposal',
-        clientName: p.client_name || 'Unknown Buyer',
-        clientEmail: p.client_email || '',
-        amount,
+      return {
+        id: norm.id,
+        title: norm.title,
+        clientName: norm.clientName,
+        clientEmail: norm.clientEmail,
+        amount: norm.amount,
         isSigned,
-        statusLabel: isSigned ? 'Signed & Sealed' : p.status || 'Sent',
+        statusLabel: isSigned ? 'Signed & Sealed' : norm.status,
         dealRoomId: matchedRoom?.id ?? null,
         signedAt: matchedRoom?.signed_at ?? null,
-      });
-    }
+      };
+    });
 
-    for (const room of rooms) {
-      const prop = Array.isArray(room.proposals) ? room.proposals[0] : room.proposals;
-      if (prop && !proposalsList.some((item) => item.id === prop.id)) {
-        const amount = parseAmount(prop.total_amount);
-        const isSigned =
-          Boolean(room.otp_verified) || (prop.status ?? '').toLowerCase() === 'signed';
-
-        proposalsList.push({
-          id: prop.id,
-          title: prop.title || 'Untitled Proposal',
-          clientName: prop.client_name || 'Unknown Buyer',
-          clientEmail: prop.client_email || '',
-          amount,
-          isSigned,
-          statusLabel: isSigned ? 'Signed & Sealed' : prop.status || 'Sent',
-          dealRoomId: room.id,
-          signedAt: room.signed_at ?? null,
-        });
-      }
-    }
-
-    const totalPipeline = proposalsList.reduce((sum, item) => sum + item.amount, 0);
-    const signedValue = proposalsList
-      .filter((item) => item.isSigned)
-      .reduce((sum, item) => sum + item.amount, 0);
+    const totalPipeline = items.reduce((sum, i) => sum + i.amount, 0);
+    const signedValue = items
+      .filter((i) => i.isSigned)
+      .reduce((sum, i) => sum + i.amount, 0);
     const pendingValue = Math.max(0, totalPipeline - signedValue);
 
     const buyerMap = new Map<string, BuyerSummary>();
-    for (const item of proposalsList) {
-      const key = item.clientName.trim().toLowerCase();
+    for (const item of items) {
+      const key = item.clientName.toLowerCase();
       const existing = buyerMap.get(key) ?? {
         clientName: item.clientName,
         clientEmail: item.clientEmail,
@@ -199,7 +185,6 @@ export default function DashboardPage() {
         totalValue: 0,
         sealedValue: 0,
       };
-
       existing.proposalCount += 1;
       existing.totalValue += item.amount;
       if (item.isSigned) {
@@ -209,7 +194,6 @@ export default function DashboardPage() {
       if (!existing.clientEmail && item.clientEmail) {
         existing.clientEmail = item.clientEmail;
       }
-
       buyerMap.set(key, existing);
     }
 
@@ -221,12 +205,12 @@ export default function DashboardPage() {
       totalPipeline,
       signedValue,
       pendingValue,
-      proposalCount: proposalsList.length,
-      signedCount: proposalsList.filter((i) => i.isSigned).length,
+      proposalCount: items.length,
+      signedCount: items.filter((i) => i.isSigned).length,
       buyers,
-      proposalsList,
+      items,
     };
-  }, [rooms, standaloneProposals]);
+  }, [rooms, proposals]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
@@ -256,13 +240,13 @@ export default function DashboardPage() {
               Deal Flow &amp; Buyer Money Overview
             </h1>
             <p className="text-sm text-slate-600 mt-1">
-              Live rollup of proposals, sealed deal rooms, and total buyer commitment in INR.
+              Overall deal status and total buyer money in INR.
             </p>
           </div>
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => void handleManualRefresh()}
+              onClick={() => void handleRefresh()}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               <RefreshCw className="w-4 h-4" />
@@ -279,19 +263,19 @@ export default function DashboardPage() {
 
         {loading && (
           <div className="bg-white border border-slate-200 rounded-2xl p-8 text-sm text-slate-600">
-            Loading overall deal and buyer metrics...
+            Loading dashboard data...
           </div>
         )}
 
         {error && (
-          <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-sm text-red-700">
-            {error}
+          <div className="bg-red-50 border border-red-200 rounded-2xl p-6 text-sm text-red-700 space-y-1">
+            <p className="font-semibold">Could not load live records:</p>
+            <p>{error}</p>
           </div>
         )}
 
         {!loading && !error && (
           <>
-            {/* Top KPI Cards */}
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
                 <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
@@ -302,8 +286,7 @@ export default function DashboardPage() {
                   {formatINR(stats.totalPipeline)}
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  Across {stats.proposalCount}{' '}
-                  {stats.proposalCount === 1 ? 'proposal' : 'proposals'}
+                  Across {stats.proposalCount} proposals
                 </p>
               </div>
 
@@ -316,8 +299,7 @@ export default function DashboardPage() {
                   {formatINR(stats.signedValue)}
                 </p>
                 <p className="text-xs text-slate-500 mt-1">
-                  {stats.signedCount} OTP &amp; SHA-256 verified{' '}
-                  {stats.signedCount === 1 ? 'deal' : 'deals'}
+                  {stats.signedCount} sealed deals
                 </p>
               </div>
 
@@ -348,7 +330,6 @@ export default function DashboardPage() {
               </div>
             </section>
 
-            {/* Buyer Overall Money Table */}
             <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
@@ -361,7 +342,7 @@ export default function DashboardPage() {
 
               {stats.buyers.length === 0 ? (
                 <p className="text-sm text-slate-500 py-4">
-                  No proposals yet. Create one in the Proposal Builder to see buyer totals here.
+                  No proposals found yet. Create one in Proposal Builder to populate buyer totals.
                 </p>
               ) : (
                 <div className="overflow-x-auto">
@@ -400,22 +381,21 @@ export default function DashboardPage() {
               )}
             </section>
 
-            {/* All Proposals & Deal Rooms */}
             <section className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4">
               <div>
                 <h2 className="text-lg font-bold text-slate-900">
                   All Proposals &amp; Deal Rooms
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Jump straight into any Deal Room to inspect its SHA-256 status or run tamper verification.
+                  Open any Deal Room to inspect SHA-256 sealing or test tamper detection.
                 </p>
               </div>
 
-              {stats.proposalsList.length === 0 ? (
-                <p className="text-sm text-slate-500 py-4">No deal rooms created yet.</p>
+              {stats.items.length === 0 ? (
+                <p className="text-sm text-slate-500 py-4">No proposals yet.</p>
               ) : (
                 <div className="divide-y divide-slate-100">
-                  {stats.proposalsList.map((item) => (
+                  {stats.items.map((item) => (
                     <div
                       key={item.id}
                       className="py-4 flex flex-wrap items-center justify-between gap-4"
@@ -435,9 +415,7 @@ export default function DashboardPage() {
                         </div>
                         <p className="text-xs text-slate-500">
                           Buyer:{' '}
-                          <span className="font-medium text-slate-700">
-                            {item.clientName}
-                          </span>
+                          <span className="font-medium text-slate-700">{item.clientName}</span>
                           {item.signedAt
                             ? ` • Signed ${new Date(item.signedAt).toLocaleString('en-IN')}`
                             : ''}

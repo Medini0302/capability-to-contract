@@ -76,7 +76,7 @@ function DealRoomContent() {
         `DEAL_ROOM_ID: ${room.id}`,
         `PROPOSAL: ${proposal?.title ?? 'Untitled Proposal'}`,
         `CLIENT: ${proposal?.client_name ?? 'Client'}`,
-        `TOTAL_AMOUNT: $${Number(proposal?.total_amount ?? 0).toLocaleString()}`,
+        `TOTAL_AMOUNT: ₹${Number(proposal?.total_amount ?? 0).toLocaleString('en-IN')}`,
         `ACCESS_CODE: ${room.access_code ?? 'N/A'}`,
       ].join('\n');
 
@@ -216,7 +216,7 @@ function DealRoomContent() {
             <div className="text-right">
               <p className="text-xs uppercase tracking-wider text-slate-500">Contract Value</p>
               <p className="text-3xl font-bold text-slate-900">
-                ${Number(proposal?.total_amount ?? 0).toLocaleString()}
+                ₹{Number(proposal?.total_amount ?? 0).toLocaleString('en-IN')}
               </p>
               <span
                 className={`inline-block mt-2 text-xs font-semibold px-3 py-1 rounded-full ${
@@ -281,7 +281,7 @@ function DealRoomContent() {
             <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
               <p className="text-sm font-semibold text-emerald-800">
                 Contract signed and sealed on{' '}
-                {dealRoom.signed_at ? new Date(dealRoom.signed_at).toLocaleString() : 'record'}.
+                {dealRoom.signed_at ? new Date(dealRoom.signed_at).toLocaleString('en-IN') : 'record'}.
               </p>
               {sealedHash && (
                 <div>
@@ -350,6 +350,7 @@ function DealRoomContent() {
     </div>
   );
 }
+
 export default function DealRoomPage() {
   return (
     <Suspense

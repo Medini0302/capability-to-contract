@@ -22,7 +22,7 @@ const SERVICE_BLOCKS = [
     id: 'cloud-migration',
     title: 'Zero-Downtime Cloud Migration',
     timeline: '4–6 Weeks',
-    price: '$24,000',
+    price: '₹22,30,000',
     description:
       'End-to-end workload assessment, containerization, and cutover to AWS or GCP with automated rollback safeguards.',
     deliverables: [
@@ -35,7 +35,7 @@ const SERVICE_BLOCKS = [
     id: 'security-hardening',
     title: 'Enterprise Security & SOC 2 Readiness',
     timeline: '3 Weeks',
-    price: '$18,500',
+    price: '₹17,20,000',
     description:
       'IAM least-privilege audit, KMS encryption, automated vulnerability scanning, and compliance evidence collection.',
     deliverables: [
@@ -48,7 +48,7 @@ const SERVICE_BLOCKS = [
     id: 'ai-data-pipeline',
     title: 'Production AI & Data Lakehouse',
     timeline: '5 Weeks',
-    price: '$32,000',
+    price: '₹29,75,000',
     description:
       'Scalable event ingestion, vector search indexing, and governed LLM integration with strict PII redaction.',
     deliverables: [
@@ -70,7 +70,7 @@ const CASE_STUDIES = [
   {
     client: 'MedSync Health',
     industry: 'Healthcare SaaS',
-    metric: '$140K Annual Cloud Savings',
+    metric: '₹1.3 Cr Annual Cloud Savings',
     summary:
       'Re-architected HIPAA-compliant data pipelines and rightsized compute workloads while cutting API p95 latency by 48%.',
   },

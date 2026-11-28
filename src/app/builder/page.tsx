@@ -5,6 +5,9 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { Check, FilePlus2, Loader2 } from 'lucide-react';
 
+const USD_TO_INR = 93;
+const toINR = (usd: any) => Math.round(Number(usd || 0) * USD_TO_INR);
+
 export default function ProposalBuilderPage() {
   const router = useRouter();
   const [blocks, setBlocks] = useState<any[]>([]);
@@ -27,7 +30,7 @@ export default function ProposalBuilderPage() {
   };
 
   const selectedBlocks = blocks.filter((b) => selectedIds.includes(b.id));
-  const totalAmount = selectedBlocks.reduce((sum, b) => sum + Number(b.estimated_price || 0), 0);
+  const totalAmount = selectedBlocks.reduce((sum, b) => sum + toINR(b.estimated_price), 0);
 
   const handleCreateDealRoom = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,14 +40,19 @@ export default function ProposalBuilderPage() {
     }
     setLoading(true);
 
+    const selectedBlocksInINR = selectedBlocks.map((b) => ({
+      ...b,
+      estimated_price: toINR(b.estimated_price),
+    }));
+
     const contractText = `MASTER SERVICES AGREEMENT & PROPOSAL
 Agency: ApexCloud Consulting
 Client: ${clientName} (${clientEmail})
 Proposal: ${title}
-Total Value: $${totalAmount.toLocaleString()}
+Total Value: ₹${totalAmount.toLocaleString('en-IN')}
 
 INCLUDED SCOPE & CAPABILITIES:
-${selectedBlocks.map((b, i) => `${i + 1}. [${b.block_type.toUpperCase()}] ${b.title} - $${Number(b.estimated_price).toLocaleString()}\n   ${b.summary}`).join('\n\n')}
+${selectedBlocksInINR.map((b, i) => `${i + 1}. [${b.block_type.toUpperCase()}] ${b.title} - ₹${Number(b.estimated_price).toLocaleString('en-IN')}\n   ${b.summary}`).join('\n\n')}
 
 TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographic hash.`;
 
@@ -55,7 +63,7 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
         title,
         client_name: clientName,
         client_email: clientEmail,
-        selected_blocks: selectedBlocks,
+        selected_blocks: selectedBlocksInINR,
         total_amount: totalAmount,
         contract_text: contractText,
         status: 'sent',
@@ -134,6 +142,7 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
           <div className="grid md:grid-cols-2 gap-3">
             {blocks.map((block) => {
               const isSelected = selectedIds.includes(block.id);
+              const priceInINR = toINR(block.estimated_price);
               return (
                 <div
                   key={block.id}
@@ -160,9 +169,9 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
                     </div>
                   </div>
                   <p className="text-xs text-slate-600 mt-1">{block.summary}</p>
-                  {Number(block.estimated_price) > 0 && (
+                  {priceInINR > 0 && (
                     <p className="text-sm font-bold text-indigo-700 mt-2">
-                      ${Number(block.estimated_price).toLocaleString()}
+                      ₹{priceInINR.toLocaleString('en-IN')}
                     </p>
                   )}
                 </div>
@@ -174,7 +183,7 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
         <div className="bg-slate-900 text-white p-5 rounded-2xl flex items-center justify-between">
           <div>
             <p className="text-xs text-slate-400">Estimated Contract Total</p>
-            <p className="text-2xl font-bold">${totalAmount.toLocaleString()}</p>
+            <p className="text-2xl font-bold">₹{totalAmount.toLocaleString('en-IN')}</p>
           </div>
           <button
             type="submit"

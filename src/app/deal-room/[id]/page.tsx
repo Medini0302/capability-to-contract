@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -67,7 +67,7 @@ function extractProposal(room: DealRoomRow): ProposalRow | null {
   return room.proposals;
 }
 
-export default function DealRoomPage() {
+function DealRoomContent() {
   const params = useParams<{ id: string }>();
   const roomId = typeof params?.id === 'string' ? params.id : '';
 
@@ -552,5 +552,21 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
         </div>
       </section>
     </div>
+  );
+}
+
+function DealRoomFallback() {
+  return (
+    <div className="max-w-4xl mx-auto bg-white border border-[#E6DDD5] rounded-xl p-8 text-sm text-[#6E5E56]">
+      Loading Digital Deal Room...
+    </div>
+  );
+}
+
+export default function DealRoomPage() {
+  return (
+    <Suspense fallback={<DealRoomFallback />}>
+      <DealRoomContent />
+    </Suspense>
   );
 }

@@ -15,7 +15,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#F7F4F0] text-[#241C18] antialiased selection:bg-[#241C18] selection:text-[#F7F4F0]">
+      <body className="min-h-screen bg-[#EFE9E1] text-[#1C1512] antialiased selection:bg-[#1C1512] selection:text-white">
         <div className="min-h-screen flex flex-col md:flex-row">
           <Navbar />
           <main className="flex-1 min-w-0 max-w-6xl mx-auto px-5 sm:px-8 py-8">

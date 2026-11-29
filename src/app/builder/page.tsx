@@ -154,45 +154,45 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <div className="pb-2 border-b border-[#E6DDD5]">
-        <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-[#F5E5E0] text-[#7A3E30] text-xs font-semibold mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C87D6B]" />
+      <div className="pb-3 border-b border-[#D6C8BC]">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7E3DC] border border-[#E2B2A3] text-[#7E2F1E] text-xs font-semibold mb-2">
+          <span className="w-2 h-2 rounded-full bg-[#B85D43]" />
           Modular Scope Builder
         </div>
-        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#241C18]">
+        <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1512]">
           Reusable Proposal Builder
         </h1>
-        <p className="text-sm text-[#6E5E56] mt-1">
+        <p className="text-sm text-[#4E4039] mt-1">
           Select verified capability blocks to assemble a proposal and launch a shared Digital Deal Room.
         </p>
       </div>
 
       <form onSubmit={handleCreateDealRoom} className="space-y-6">
-        <div className="bg-white p-6 rounded-xl border border-[#E6DDD5] grid md:grid-cols-3 gap-4">
+        <div className="bg-white p-6 rounded-xl border border-[#D6C8BC] grid md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-[#5C4D46] mb-1.5">
+            <label className="block text-xs font-bold text-[#2E231D] mb-1.5">
               Proposal Title
             </label>
             <input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              className="w-full border border-[#D8CEC5] bg-[#FAF7F4] focus:bg-white rounded-lg px-3 py-2 text-sm text-[#241C18] focus:outline-none focus:border-[#C87D6B] transition-colors"
+              className="w-full border border-[#C6B5A7] bg-[#FAF7F3] focus:bg-white rounded-lg px-3 py-2 text-sm font-medium text-[#1C1512] focus:outline-none focus:border-[#B85D43] transition-colors"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#5C4D46] mb-1.5">
+            <label className="block text-xs font-bold text-[#2E231D] mb-1.5">
               Client Company
             </label>
             <input
               value={clientName}
               onChange={(e) => setClientName(e.target.value)}
               required
-              className="w-full border border-[#D8CEC5] bg-[#FAF7F4] focus:bg-white rounded-lg px-3 py-2 text-sm text-[#241C18] focus:outline-none focus:border-[#C87D6B] transition-colors"
+              className="w-full border border-[#C6B5A7] bg-[#FAF7F3] focus:bg-white rounded-lg px-3 py-2 text-sm font-medium text-[#1C1512] focus:outline-none focus:border-[#B85D43] transition-colors"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-[#5C4D46] mb-1.5">
+            <label className="block text-xs font-bold text-[#2E231D] mb-1.5">
               Buyer Email
             </label>
             <input
@@ -200,16 +200,16 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
               value={clientEmail}
               onChange={(e) => setClientEmail(e.target.value)}
               required
-              className="w-full border border-[#D8CEC5] bg-[#FAF7F4] focus:bg-white rounded-lg px-3 py-2 text-sm text-[#241C18] focus:outline-none focus:border-[#C87D6B] transition-colors"
+              className="w-full border border-[#C6B5A7] bg-[#FAF7F3] focus:bg-white rounded-lg px-3 py-2 text-sm font-medium text-[#1C1512] focus:outline-none focus:border-[#B85D43] transition-colors"
             />
           </div>
         </div>
 
         <div className="space-y-3">
-          <h2 className="font-bold text-[#241C18]">
+          <h2 className="font-bold text-[#1C1512]">
             Select Capability Blocks ({selectedIds.length} selected)
           </h2>
-          <div className="grid md:grid-cols-2 gap-3.5">
+          <div className="grid md:grid-cols-2 gap-4">
             {blocks.map((block) => {
               const isSelected = selectedIds.includes(block.id);
               const priceInINR = toINR(block.estimated_price);
@@ -219,32 +219,32 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
                   onClick={() => toggleBlock(block.id)}
                   className={`cursor-pointer p-4 rounded-xl border transition-colors ${
                     isSelected
-                      ? 'border-[#C87D6B] bg-[#F5E5E0]/55 ring-1 ring-[#C87D6B]'
-                      : 'border-[#E6DDD5] bg-white hover:border-[#C87D6B]/60'
+                      ? 'border-[#B85D43] bg-[#F7E3DC]/75 ring-1 ring-[#B85D43]'
+                      : 'border-[#D6C8BC] bg-white hover:border-[#B85D43]'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#7A3E30]">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#7E2F1E]">
                         {(block.block_type || 'capability').replace(/_/g, ' ')}
                       </span>
-                      <h3 className="font-bold text-[#241C18] mt-0.5">{block.title}</h3>
+                      <h3 className="font-bold text-[#1C1512] mt-0.5">{block.title}</h3>
                     </div>
                     <div
                       className={`w-5 h-5 rounded flex items-center justify-center border transition-colors ${
                         isSelected
-                          ? 'bg-[#241C18] border-[#241C18] text-white'
-                          : 'border-[#C9B9AF] bg-white'
+                          ? 'bg-[#1C1512] border-[#1C1512] text-white'
+                          : 'border-[#B8A698] bg-white'
                       }`}
                     >
                       {isSelected && <Check className="w-3.5 h-3.5" />}
                     </div>
                   </div>
-                  <p className="text-xs text-[#6E5E56] mt-1.5 leading-relaxed">
+                  <p className="text-xs text-[#4E4039] mt-1.5 leading-relaxed">
                     {block.summary}
                   </p>
                   {priceInINR > 0 && (
-                    <p className="text-sm font-bold text-[#241C18] mt-2.5 tabular-nums">
+                    <p className="text-sm font-bold text-[#1C1512] mt-2.5 tabular-nums">
                       ₹{priceInINR.toLocaleString('en-IN')}
                     </p>
                   )}
@@ -254,9 +254,9 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
           </div>
         </div>
 
-        <div className="bg-[#241C18] text-[#F7F4F0] p-5 rounded-xl border border-[#3A2D26] flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-[#1C1512] text-white p-5 rounded-xl border border-[#332620] flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs text-[#C7B7AF]">Estimated Contract Total</p>
+            <p className="text-xs text-[#D6C7C0]">Estimated Contract Total</p>
             <p className="text-2xl font-bold tabular-nums mt-0.5">
               ₹{totalAmount.toLocaleString('en-IN')}
             </p>
@@ -264,7 +264,7 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 bg-[#C87D6B] hover:bg-[#D58C7A] text-[#241C18] px-6 py-3 rounded-lg text-sm font-bold transition-colors disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center gap-2 bg-[#B85D43] hover:bg-[#A34F37] text-white px-6 py-3 rounded-lg text-sm font-semibold transition-colors disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -278,4 +278,3 @@ TERMS: Payment net 30 days. Contract integrity verified via SHA-256 cryptographi
     </div>
   );
 }
-

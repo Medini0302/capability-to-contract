@@ -78,19 +78,19 @@ const CASE_STUDIES = [
 
 export default function CapabilityPassportPage() {
   return (
-    <div className="space-y-9">
+    <div className="space-y-8">
       {/* Verified Vendor Header */}
-      <section className="bg-white border border-[#E6DDD5] rounded-xl p-6 sm:p-8">
+      <section className="bg-white border border-[#D6C8BC] rounded-xl p-6 sm:p-8">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-3">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F5E5E0] text-[#7A3E30] text-xs font-semibold">
-              <ShieldCheck className="w-4 h-4 text-[#C87D6B]" />
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7E3DC] border border-[#E2B2A3] text-[#7E2F1E] text-xs font-semibold">
+              <ShieldCheck className="w-4 h-4 text-[#B85D43]" />
               Verified B2B Capability Passport
             </div>
-            <h1 className="text-3xl font-bold tracking-tight text-[#241C18]">
+            <h1 className="text-3xl font-bold tracking-tight text-[#1C1512]">
               ApexCloud Consulting
             </h1>
-            <p className="text-sm sm:text-base text-[#6E5E56] max-w-2xl leading-relaxed">
+            <p className="text-sm sm:text-base text-[#4E4039] max-w-2xl leading-relaxed">
               Enterprise cloud engineering, security compliance, and AI infrastructure partner.
               Select modular capability blocks below to generate a cryptographically sealed
               SHA-256 Digital Deal Room in seconds.
@@ -100,7 +100,7 @@ export default function CapabilityPassportPage() {
           <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               href="/builder"
-              className="inline-flex items-center justify-center gap-2 bg-[#241C18] text-white px-5 py-3 rounded-lg text-sm font-medium hover:bg-[#3A2D26] transition-colors"
+              className="inline-flex items-center justify-center gap-2 bg-[#1C1512] text-white px-5 py-3 rounded-lg text-sm font-semibold hover:bg-[#332620] transition-colors"
             >
               Build Proposal from Blocks
               <ArrowRight className="w-4 h-4" />
@@ -109,13 +109,13 @@ export default function CapabilityPassportPage() {
         </div>
 
         {/* Certification Badges */}
-        <div className="mt-6 pt-6 border-t border-[#EFE9E2] flex flex-wrap gap-2.5">
+        <div className="mt-6 pt-6 border-t border-[#E8DDD3] flex flex-wrap gap-2.5">
           {CERTIFICATIONS.map((cert) => (
             <span
               key={cert}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FAF7F4] border border-[#E6DDD5] text-xs font-medium text-[#4A3D37]"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#F6F1EB] border border-[#D6C8BC] text-xs font-semibold text-[#2E231D]"
             >
-              <Award className="w-3.5 h-3.5 text-[#C87D6B]" />
+              <Award className="w-3.5 h-3.5 text-[#B85D43]" />
               {cert}
             </span>
           ))}
@@ -126,17 +126,17 @@ export default function CapabilityPassportPage() {
       <section className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-[#241C18] flex items-center gap-2">
-              <Layers className="w-5 h-5 text-[#C87D6B]" />
+            <h2 className="text-xl font-bold text-[#1C1512] flex items-center gap-2">
+              <Layers className="w-5 h-5 text-[#B85D43]" />
               Verified Capability Blocks
             </h2>
-            <p className="text-sm text-[#6E5E56]">
+            <p className="text-sm text-[#4E4039]">
               Pre-scoped, fixed-price modules ready to assemble into a live contract.
             </p>
           </div>
           <Link
             href="/builder"
-            className="text-sm font-semibold text-[#7A3E30] hover:text-[#241C18] inline-flex items-center gap-1 transition-colors"
+            className="text-sm font-semibold text-[#7E2F1E] hover:text-[#1C1512] inline-flex items-center gap-1 transition-colors"
           >
             Open Builder <ArrowRight className="w-4 h-4" />
           </Link>
@@ -146,39 +146,39 @@ export default function CapabilityPassportPage() {
           {SERVICE_BLOCKS.map((block) => (
             <div
               key={block.id}
-              className="bg-white border border-[#E6DDD5] rounded-xl p-6 flex flex-col justify-between hover:border-[#C87D6B] transition-colors"
+              className="bg-white border border-[#D6C8BC] rounded-xl p-6 flex flex-col justify-between hover:border-[#B85D43] transition-colors"
             >
               <div className="space-y-3">
-                <div className="flex items-center justify-between text-xs font-semibold">
-                  <span className="inline-flex items-center gap-1 text-[#7A6A62]">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className="inline-flex items-center gap-1 text-[#4E4039]">
                     <Clock className="w-3.5 h-3.5" />
                     {block.timeline}
                   </span>
-                  <span className="text-[#7A3E30] bg-[#F5E5E0] px-2.5 py-1 rounded-md tabular-nums">
+                  <span className="text-[#7E2F1E] bg-[#F7E3DC] border border-[#E2B2A3] px-2.5 py-1 rounded-md tabular-nums">
                     {block.price}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-[#241C18]">{block.title}</h3>
-                <p className="text-sm text-[#6E5E56] leading-relaxed">
+                <h3 className="text-lg font-bold text-[#1C1512]">{block.title}</h3>
+                <p className="text-sm text-[#4E4039] leading-relaxed">
                   {block.description}
                 </p>
                 <ul className="space-y-2 pt-2">
                   {block.deliverables.map((item) => (
                     <li
                       key={item}
-                      className="flex items-start gap-2 text-xs text-[#4A3D37]"
+                      className="flex items-start gap-2 text-xs font-medium text-[#2E231D]"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-[#4B775A] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-4 h-4 text-[#2C6E49] shrink-0 mt-0.5" />
                       <span>{item}</span>
                     </li>
                   ))}
                 </ul>
               </div>
 
-              <div className="mt-6 pt-4 border-t border-[#EFE9E2]">
+              <div className="mt-6 pt-4 border-t border-[#E8DDD3]">
                 <Link
                   href="/builder"
-                  className="w-full inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-[#241C18] hover:text-[#7A3E30] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-1.5 text-sm font-semibold text-[#1C1512] hover:text-[#7E2F1E] transition-colors"
                 >
                   Include in Proposal
                   <ArrowRight className="w-4 h-4" />
@@ -191,29 +191,29 @@ export default function CapabilityPassportPage() {
 
       {/* Verified Case Studies */}
       <section className="space-y-4">
-        <h2 className="text-xl font-bold text-[#241C18] flex items-center gap-2">
-          <Sparkles className="w-5 h-5 text-[#C87D6B]" />
+        <h2 className="text-xl font-bold text-[#1C1512] flex items-center gap-2">
+          <Sparkles className="w-5 h-5 text-[#B85D43]" />
           Verified Delivery Proof
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
           {CASE_STUDIES.map((study) => (
             <div
               key={study.client}
-              className="bg-white border border-[#E6DDD5] rounded-xl p-6 space-y-3"
+              className="bg-white border border-[#D6C8BC] rounded-xl p-6 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-sm font-semibold text-[#241C18]">
-                  <Building2 className="w-4 h-4 text-[#8C7A70]" />
+                <div className="flex items-center gap-2 text-sm font-bold text-[#1C1512]">
+                  <Building2 className="w-4 h-4 text-[#5A4B44]" />
                   {study.client}
-                  <span className="text-xs font-normal text-[#7A6A62]">
+                  <span className="text-xs font-medium text-[#5A4B44]">
                     • {study.industry}
                   </span>
                 </div>
-                <span className="text-xs font-semibold text-[#2E543C] bg-[#E3EFE7] px-2.5 py-1 rounded-full">
+                <span className="text-xs font-semibold text-[#1E462E] bg-[#DCECE2] border border-[#A8CEB6] px-2.5 py-1 rounded-full">
                   {study.metric}
                 </span>
               </div>
-              <p className="text-sm text-[#6E5E56] leading-relaxed">{study.summary}</p>
+              <p className="text-sm text-[#4E4039] leading-relaxed">{study.summary}</p>
             </div>
           ))}
         </div>
@@ -221,4 +221,3 @@ export default function CapabilityPassportPage() {
     </div>
   );
 }
-

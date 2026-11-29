@@ -90,6 +90,9 @@ function normalizeProposal(p: RawProposal) {
   };
 }
 
+const CARD_SURFACE =
+  'bg-white border border-[#C8B5A6] rounded-xl shadow-[0_1px_3px_rgba(25,18,15,0.05)]';
+
 export default function DashboardPage() {
   const [rooms, setRooms] = useState<RawDealRoom[]>([]);
   const [proposals, setProposals] = useState<RawProposal[]>([]);
@@ -264,16 +267,18 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-[#D6C8BC]">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-3 border-b border-[#C8B5A6]">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F7E3DC] border border-[#E2B2A3] text-[#7E2F1E] text-xs font-semibold mb-2">
-            <span className="w-2 h-2 rounded-full bg-[#B85D43]" />
-            Live Contract Ledger
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#19120F]">
+              Proposals &amp; Contracts
+            </h1>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F7E3DC] border border-[#E2B2A3] text-[#8C3B28] text-xs font-semibold">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C78878]" />
+              Live
+            </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#1C1512]">
-            Proposals &amp; Contracts
-          </h1>
-          <p className="text-sm text-[#4E4039] mt-1">
+          <p className="text-sm text-[#5C4C44] mt-1">
             Buyer money overview, proposal counts, and SHA-256 integrity status in INR.
           </p>
         </div>
@@ -282,14 +287,14 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => void handleRefresh()}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-[#C6B5A7] bg-white text-xs sm:text-sm font-semibold text-[#1C1512] hover:bg-[#F7F3EE] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[#C8B5A6] bg-white text-xs sm:text-sm font-semibold text-[#19120F] hover:bg-[#F3ECE4] transition-colors cursor-pointer"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
           <Link
             href="/builder"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#1C1512] text-white text-xs sm:text-sm font-semibold hover:bg-[#332620] transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#19120F] text-white text-xs sm:text-sm font-semibold hover:bg-[#2E221D] transition-colors"
           >
             + New Proposal
           </Link>
@@ -297,13 +302,13 @@ export default function DashboardPage() {
       </div>
 
       {loading && (
-        <div className="bg-white border border-[#D6C8BC] rounded-xl p-8 text-sm font-medium text-[#4E4039]">
+        <div className={`${CARD_SURFACE} p-8 text-sm font-medium text-[#5C4C44]`}>
           Loading dashboard data...
         </div>
       )}
 
       {error && (
-        <div className="bg-[#FCECE8] border border-[#DF9F90] rounded-xl p-6 text-sm text-[#7E1F16] space-y-1">
+        <div className="bg-[#FCE7E2] border border-[#D98A79] rounded-xl p-6 text-sm text-[#7A1910] space-y-1">
           <p className="font-bold">Could not load live records:</p>
           <p>{error}</p>
         </div>
@@ -313,8 +318,8 @@ export default function DashboardPage() {
         <>
           {/* Tamper Alert Banner */}
           {stats.tamperedCount > 0 && (
-            <div className="bg-[#FCECE8] border border-[#DF9F90] rounded-xl p-4 flex items-center gap-3 text-[#7E1F16]">
-              <ShieldAlert className="w-5 h-5 text-[#A6261B] shrink-0" />
+            <div className="bg-[#FCE7E2] border border-[#D98A79] rounded-xl p-4 flex items-center gap-3 text-[#7A1910]">
+              <ShieldAlert className="w-5 h-5 text-[#A82014] shrink-0" />
               <p className="text-sm font-semibold">
                 Security Alert: {stats.tamperedCount}{' '}
                 {stats.tamperedCount === 1 ? 'contract has' : 'contracts have'} failed SHA-256
@@ -325,62 +330,62 @@ export default function DashboardPage() {
 
           {/* Top KPI Cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white border border-[#D6C8BC] rounded-xl p-5">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#4E4039]">
+            <div className={`${CARD_SURFACE} p-5`}>
+              <div className="flex items-center justify-between text-xs font-semibold text-[#5C4C44]">
                 <span>Total Pipeline Value</span>
-                <IndianRupee className="w-4 h-4 text-[#B85D43]" />
+                <IndianRupee className="w-4 h-4 text-[#8C3B28]" />
               </div>
-              <p className="text-2xl font-bold text-[#1C1512] mt-2.5 tabular-nums">
+              <p className="text-2xl font-bold text-[#19120F] mt-2.5 tabular-nums">
                 {formatINR(stats.totalPipeline)}
               </p>
-              <p className="text-xs font-medium text-[#5A4B44] mt-1">
+              <p className="text-xs text-[#6E5E56] mt-1">
                 Across {stats.totalProposalsCount}{' '}
                 {stats.totalProposalsCount === 1 ? 'proposal' : 'proposals'}
               </p>
             </div>
 
-            <div className="bg-white border border-[#D6C8BC] rounded-xl p-5">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#1E462E]">
+            <div className={`${CARD_SURFACE} p-5`}>
+              <div className="flex items-center justify-between text-xs font-semibold text-[#1E462E]">
                 <span>Signed &amp; Sealed Money</span>
                 <FileCheck2 className="w-4 h-4 text-[#2C6E49]" />
               </div>
               <p className="text-2xl font-bold text-[#1E462E] mt-2.5 tabular-nums">
                 {formatINR(stats.signedValue)}
               </p>
-              <p className="text-xs font-medium text-[#5A4B44] mt-1">
+              <p className="text-xs text-[#6E5E56] mt-1">
                 {stats.signedCount} verified {stats.signedCount === 1 ? 'deal' : 'deals'}
               </p>
             </div>
 
-            <div className="bg-white border border-[#D6C8BC] rounded-xl p-5">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#7E2F1E]">
+            <div className={`${CARD_SURFACE} p-5`}>
+              <div className="flex items-center justify-between text-xs font-semibold text-[#8C3B28]">
                 <span>Pending Buyer Sign-Off</span>
-                <Clock className="w-4 h-4 text-[#B85D43]" />
+                <Clock className="w-4 h-4 text-[#C78878]" />
               </div>
-              <p className="text-2xl font-bold text-[#7E2F1E] mt-2.5 tabular-nums">
+              <p className="text-2xl font-bold text-[#8C3B28] mt-2.5 tabular-nums">
                 {formatINR(stats.pendingValue)}
               </p>
-              <p className="text-xs font-medium text-[#5A4B44] mt-1">
+              <p className="text-xs text-[#6E5E56] mt-1">
                 {stats.openProposalsCount} open{' '}
                 {stats.openProposalsCount === 1 ? 'proposal' : 'proposals'}
               </p>
             </div>
 
-            <div className="bg-white border border-[#D6C8BC] rounded-xl p-5">
-              <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#4E4039]">
+            <div className={`${CARD_SURFACE} p-5`}>
+              <div className="flex items-center justify-between text-xs font-semibold text-[#5C4C44]">
                 <span>Overall Proposals Done</span>
-                <FileStack className="w-4 h-4 text-[#1C1512]" />
+                <FileStack className="w-4 h-4 text-[#19120F]" />
               </div>
-              <p className="text-2xl font-bold text-[#1C1512] mt-2.5 tabular-nums">
+              <p className="text-2xl font-bold text-[#19120F] mt-2.5 tabular-nums">
                 {stats.totalProposalsCount}
               </p>
-              <p className="text-xs font-medium text-[#5A4B44] mt-1">
+              <p className="text-xs text-[#6E5E56] mt-1">
                 {stats.tamperedCount > 0 ? (
-                  <span className="text-[#A6261B] font-bold">
+                  <span className="text-[#A82014] font-semibold">
                     {stats.tamperedCount} tampered
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 text-[#1E462E] font-semibold">
+                  <span className="inline-flex items-center gap-1 text-[#1E462E] font-medium">
                     <ShieldCheck className="w-3.5 h-3.5" />
                     {stats.buyers.length} {stats.buyers.length === 1 ? 'buyer' : 'buyers'} total
                   </span>
@@ -391,9 +396,9 @@ export default function DashboardPage() {
 
           {/* Stacked Pipeline Health Bar */}
           {stats.totalPipeline > 0 && (
-            <section className="bg-white border border-[#D6C8BC] rounded-xl p-4 space-y-2.5">
+            <section className={`${CARD_SURFACE} p-4 space-y-2.5`}>
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <span className="font-bold uppercase tracking-wider text-[#4E4039]">
+                <span className="font-bold uppercase tracking-wider text-[#5C4C44]">
                   Pipeline Integrity Breakdown
                 </span>
                 <div className="flex flex-wrap items-center gap-4 font-semibold">
@@ -401,13 +406,13 @@ export default function DashboardPage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-[#2C6E49]" />
                     Sealed ({stats.sealedLabel})
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-[#7E2F1E]">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#B85D43]" />
+                  <span className="inline-flex items-center gap-1.5 text-[#8C3B28]">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#C78878]" />
                     Pending ({stats.pendingLabel})
                   </span>
                   {stats.tamperedValue > 0 && (
-                    <span className="inline-flex items-center gap-1.5 text-[#A6261B]">
-                      <span className="w-2.5 h-2.5 rounded-full bg-[#A6261B]" />
+                    <span className="inline-flex items-center gap-1.5 text-[#A82014]">
+                      <span className="w-2.5 h-2.5 rounded-full bg-[#A82014]" />
                       Tampered ({stats.tamperedLabel})
                     </span>
                   )}
@@ -423,13 +428,13 @@ export default function DashboardPage() {
                 {stats.pendingPct > 0 && (
                   <div
                     style={{ width: `${stats.pendingPct}%` }}
-                    className="bg-[#B85D43] h-full transition-all duration-500"
+                    className="bg-[#C78878] h-full transition-all duration-500"
                   />
                 )}
                 {stats.tamperedPct > 0 && (
                   <div
                     style={{ width: `${Math.max(stats.tamperedPct, 1.5)}%` }}
-                    className="bg-[#A6261B] h-full transition-all duration-500"
+                    className="bg-[#A82014] h-full transition-all duration-500"
                   />
                 )}
               </div>
@@ -437,24 +442,24 @@ export default function DashboardPage() {
           )}
 
           {/* Buyer Overall Money Breakdown */}
-          <section className="bg-white border border-[#D6C8BC] rounded-xl p-6 space-y-4">
+          <section className={`${CARD_SURFACE} p-6 space-y-4`}>
             <div>
-              <h2 className="text-lg font-bold text-[#1C1512]">
+              <h2 className="text-lg font-bold text-[#19120F]">
                 Buyer Overall Money Breakdown
               </h2>
-              <p className="text-sm text-[#4E4039]">
+              <p className="text-sm text-[#5C4C44]">
                 Total rupee value proposed vs. sealed per buyer.
               </p>
             </div>
 
             {stats.buyers.length === 0 ? (
-              <p className="text-sm text-[#4E4039] py-4">
+              <p className="text-sm text-[#5C4C44] py-4">
                 No proposals found yet. Create one in Proposal Builder to populate buyer totals.
               </p>
             ) : (
-              <div className="overflow-x-auto border border-[#E2D6CA] rounded-lg">
+              <div className="overflow-x-auto border border-[#C8B5A6] rounded-xl">
                 <table className="w-full text-left border-collapse text-sm">
-                  <thead className="bg-[#F6F1EB] border-b border-[#D6C8BC] text-[11px] font-bold uppercase tracking-wider text-[#4E4039]">
+                  <thead className="bg-[#F5EFE8] border-b border-[#C8B5A6] text-[11px] font-bold uppercase tracking-wider text-[#5C4C44]">
                     <tr>
                       <th className="py-3 px-4">Buyer</th>
                       <th className="py-3 px-4">Proposals</th>
@@ -462,27 +467,27 @@ export default function DashboardPage() {
                       <th className="py-3 px-4 text-right">Sealed Money</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8DDD3] bg-white">
+                  <tbody className="divide-y divide-[#E4D8CC] bg-white">
                     {stats.buyers.map((buyer) => (
                       <tr
                         key={buyer.clientName.toLowerCase()}
-                        className="hover:bg-[#FAF7F3] transition-colors"
+                        className="hover:bg-[#FAF6F1] transition-colors"
                       >
                         <td className="py-3.5 px-4">
-                          <p className="font-bold text-[#1C1512]">{buyer.clientName}</p>
+                          <p className="font-bold text-[#19120F]">{buyer.clientName}</p>
                           {buyer.clientEmail && (
-                            <p className="text-xs text-[#5A4B44]">{buyer.clientEmail}</p>
+                            <p className="text-xs text-[#6E5E56]">{buyer.clientEmail}</p>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 font-medium text-[#2E231D] tabular-nums">
+                        <td className="py-3.5 px-4 font-medium text-[#19120F] tabular-nums">
                           {buyer.sealedCount}/{buyer.proposalCount} sealed
                           {buyer.tamperedCount > 0 && (
-                            <span className="ml-2 text-xs font-bold text-[#A6261B]">
+                            <span className="ml-2 text-xs font-semibold text-[#A82014]">
                               ({buyer.tamperedCount} tampered)
                             </span>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-[#1C1512] tabular-nums">
+                        <td className="py-3.5 px-4 font-bold text-[#19120F] tabular-nums">
                           {formatINR(buyer.totalValue)}
                         </td>
                         <td className="py-3.5 px-4 text-right font-bold text-[#1E462E] tabular-nums">
@@ -497,27 +502,27 @@ export default function DashboardPage() {
           </section>
 
           {/* Bottom Table Box: Overall Proposals Count & Detailed List */}
-          <section className="bg-white border border-[#D6C8BC] rounded-xl p-6 space-y-4">
+          <section className={`${CARD_SURFACE} p-6 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-lg font-bold text-[#1C1512] flex items-center gap-2">
-                  <Users className="w-5 h-5 text-[#B85D43]" />
+                <h2 className="text-lg font-bold text-[#19120F] flex items-center gap-2">
+                  <Users className="w-5 h-5 text-[#8C3B28]" />
                   All Proposals Created ({stats.totalProposalsCount} Overall)
                 </h2>
-                <p className="text-sm text-[#4E4039]">
+                <p className="text-sm text-[#5C4C44]">
                   Complete table of every proposal created, its buyer, integrity status, INR value, and Deal Room link.
                 </p>
               </div>
-              <div className="inline-flex flex-wrap items-center gap-2.5 bg-[#F6F1EB] border border-[#D6C8BC] rounded-lg px-3.5 py-2 text-xs font-semibold text-[#2E231D] tabular-nums">
+              <div className="inline-flex flex-wrap items-center gap-2.5 bg-[#F5EFE8] border border-[#C8B5A6] rounded-xl px-3.5 py-2 text-xs font-semibold text-[#19120F] tabular-nums">
                 <span>Total: {stats.totalProposalsCount}</span>
                 <span>•</span>
                 <span className="text-[#1E462E] font-bold">Sealed: {stats.signedCount}</span>
                 <span>•</span>
-                <span className="text-[#7E2F1E] font-bold">Open: {stats.openProposalsCount}</span>
+                <span className="text-[#8C3B28] font-bold">Open: {stats.openProposalsCount}</span>
                 {stats.tamperedCount > 0 && (
                   <>
                     <span>•</span>
-                    <span className="text-[#A6261B] font-bold">
+                    <span className="text-[#A82014] font-bold">
                       Tampered: {stats.tamperedCount}
                     </span>
                   </>
@@ -526,65 +531,65 @@ export default function DashboardPage() {
             </div>
 
             {stats.items.length === 0 ? (
-              <p className="text-sm text-[#4E4039] py-4">No proposals created yet.</p>
+              <p className="text-sm text-[#5C4C44] py-4">No proposals created yet.</p>
             ) : (
-              <div className="overflow-x-auto border border-[#D6C8BC] rounded-xl">
+              <div className="overflow-x-auto border border-[#C8B5A6] rounded-xl">
                 <table className="w-full text-left border-collapse text-sm">
-                  <thead className="bg-[#F6F1EB] border-b border-[#D6C8BC] text-[11px] font-bold uppercase tracking-wider text-[#4E4039]">
+                  <thead className="bg-[#F5EFE8] border-b border-[#C8B5A6] text-[11px] font-bold uppercase tracking-wider text-[#5C4C44]">
                     <tr>
                       <th className="py-3 px-4">#</th>
                       <th className="py-3 px-4">Proposal</th>
                       <th className="py-3 px-4">Buyer</th>
                       <th className="py-3 px-4">Status</th>
-                      <th className="py-3 px-4">Value (INR)</th>
+                      <th className="py-3 px-4">Currency</th>
                       <th className="py-3 px-4 text-right">Deal Room</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8DDD3] bg-white">
+                  <tbody className="divide-y divide-[#E4D8CC] bg-white">
                     {stats.items.map((item, idx) => (
                       <tr
                         key={item.id}
                         className={
                           item.isTampered
-                            ? 'bg-[#FCECE8]'
-                            : 'hover:bg-[#FAF7F3] transition-colors'
+                            ? 'bg-[#FCE7E2]'
+                            : 'hover:bg-[#FAF6F1] transition-colors'
                         }
                       >
-                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#5A4B44] tabular-nums">
+                        <td className="py-3.5 px-4 font-mono text-xs font-semibold text-[#6E5E56] tabular-nums">
                           {idx + 1}
                         </td>
                         <td className="py-3.5 px-4">
-                          <p className="font-bold text-[#1C1512]">{item.title}</p>
+                          <p className="font-bold text-[#19120F]">{item.title}</p>
                           {item.signedAt && (
-                            <p className="text-xs text-[#5A4B44]">
+                            <p className="text-xs text-[#6E5E56]">
                               Signed {new Date(item.signedAt).toLocaleString('en-IN')}
                             </p>
                           )}
                         </td>
-                        <td className="py-3.5 px-4 font-medium text-[#2E231D]">
+                        <td className="py-3.5 px-4 font-medium text-[#19120F]">
                           {item.clientName}
                         </td>
                         <td className="py-3.5 px-4">
                           <span
-                            className={`inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full border ${
+                            className={`inline-block text-xs font-semibold px-3 py-0.5 rounded-full border ${
                               item.isTampered
-                                ? 'bg-[#F7D5CE] text-[#7E1F16] border-[#DF9F90]'
+                                ? 'bg-[#F8D0C8] text-[#7A1910] border-[#D98A79]'
                                 : item.isSigned
-                                ? 'bg-[#DCECE2] text-[#1E462E] border-[#A8CEB6]'
-                                : 'bg-[#F7E3DC] text-[#7E2F1E] border-[#E2B2A3]'
+                                ? 'bg-[#F7E3DC] text-[#8C3B28] border-[#E2B2A3]'
+                                : 'bg-[#F5EFE8] text-[#5C4C44] border-[#C8B5A6]'
                             }`}
                           >
                             {item.statusLabel}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 font-bold text-[#1C1512] tabular-nums">
+                        <td className="py-3.5 px-4 font-bold text-[#19120F] tabular-nums">
                           {formatINR(item.amount)}
                         </td>
                         <td className="py-3.5 px-4 text-right">
                           {item.dealRoomId ? (
                             <Link
                               href={`/deal-room/${item.dealRoomId}`}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#1C1512] hover:text-[#7E2F1E] bg-[#F6F1EB] hover:bg-[#F7E3DC] border border-[#C6B5A7] px-3 py-1.5 rounded-lg transition-colors"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#6E5E56] hover:text-[#19120F] transition-colors"
                             >
                               Open
                               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -596,7 +601,7 @@ export default function DashboardPage() {
                       </tr>
                     ))}
                   </tbody>
-                  <tfoot className="bg-[#1C1512] text-white text-sm font-bold tabular-nums">
+                  <tfoot className="bg-[#19120F] text-white text-sm font-semibold tabular-nums">
                     <tr>
                       <td className="py-3.5 px-4" colSpan={4}>
                         Overall Proposals Done: {stats.totalProposalsCount}

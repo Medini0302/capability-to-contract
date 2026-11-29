@@ -3,9 +3,9 @@ import './globals.css';
 import Navbar from '@/components/Navbar';
 
 export const metadata: Metadata = {
-  title: 'DealBridge B2B — Capability-to-Contract',
+  title: 'DealBridge — B2B Contract & Deal Room',
   description:
-    'Interactive Capability Passport, Proposal Builder, SHA-256 Digital Deal Room, and Live Revenue Dashboard.',
+    'Capability passport, modular proposal builder, and SHA-256 verified deal rooms.',
 };
 
 export default function RootLayout({
@@ -15,10 +15,13 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="min-h-screen bg-[#F7F4F0] text-[#241C18] antialiased selection:bg-[#241C18] selection:text-[#F7F4F0]">
         <Navbar />
-        <main className="max-w-6xl mx-auto px-6 py-8">{children}</main>
+        <main className="max-w-6xl mx-auto px-5 sm:px-6 py-8">
+          {children}
+        </main>
       </body>
     </html>
   );
 }
+

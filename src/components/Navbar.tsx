@@ -3,86 +3,94 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ShieldCheck } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
-const NAV_STEPS = [
-  { href: '/', label: '1. Capability Passport' },
-  { href: '/builder', label: '2. Proposal Builder' },
-  { href: '/dashboard', label: '3. Dashboard' },
+const NAV_ITEMS = [
+  { href: '/', label: 'Passport' },
+  { href: '/builder', label: 'Proposal Builder' },
+  { href: '/dashboard', label: 'Dashboard' },
 ];
 
 function NavLinks() {
   const pathname = usePathname();
 
   return (
-    <>
-      {NAV_STEPS.map((step) => {
+    <div className="flex items-center gap-1.5">
+      {NAV_ITEMS.map((item) => {
         const isActive =
-          step.href === '/'
+          item.href === '/'
             ? pathname === '/'
-            : pathname?.startsWith(step.href);
+            : pathname?.startsWith(item.href);
 
         return (
           <Link
-            key={step.href}
-            href={step.href}
-            className={`px-3.5 py-2 rounded-xl font-medium transition ${
+            key={item.href}
+            href={item.href}
+            className={`px-3.5 py-1.5 rounded-lg text-sm transition-colors ${
               isActive
-                ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#F5E5E0] text-[#241C18] font-semibold border border-[#E3C4BC]'
+                : 'text-[#6E5E56] hover:text-[#241C18] hover:bg-[#F7F4F0]'
             }`}
           >
-            {step.label}
+            {item.label}
           </Link>
         );
       })}
-    </>
+    </div>
   );
 }
 
 function NavLinksFallback() {
   return (
-    <>
-      {NAV_STEPS.map((step) => (
+    <div className="flex items-center gap-1.5">
+      {NAV_ITEMS.map((item) => (
         <Link
-          key={step.href}
-          href={step.href}
-          className="px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+          key={item.href}
+          href={item.href}
+          className="px-3.5 py-1.5 rounded-lg text-sm text-[#6E5E56]"
         >
-          {step.label}
+          {item.label}
         </Link>
       ))}
-    </>
+    </div>
   );
 }
 
 export default function Navbar() {
   return (
-    <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
-      <div className="max-w-6xl mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-2 font-bold text-lg text-slate-900 tracking-tight"
-        >
-          <span className="p-1.5 rounded-lg bg-indigo-600 text-white">
-            <ShieldCheck className="w-4 h-4" />
-          </span>
-          DealBridge <span className="text-indigo-600">B2B</span>
-        </Link>
-
-        <nav className="flex flex-wrap items-center gap-2 text-sm">
-          <Suspense fallback={<NavLinksFallback />}>
-            <NavLinks />
-          </Suspense>
-
+    <header className="sticky top-0 z-40 bg-[#241C18] text-[#F7F4F0] border-b border-[#3A2D26]">
+      <div className="max-w-6xl mx-auto px-5 sm:px-6 h-16 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-7">
           <Link
-            href="/builder"
-            className="ml-1 px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-sm"
+            href="/"
+            className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white"
           >
-            + New Proposal
+            <span className="w-7 h-7 rounded-lg bg-[#C87D6B] text-[#241C18] inline-flex items-center justify-center text-xs font-extrabold">
+              DB
+            </span>
+            <span>
+              DealBridge <span className="text-[#E6A898] font-medium text-xs">B2B</span>
+            </span>
           </Link>
-        </nav>
+
+          <nav className="hidden sm:block">
+            <Suspense fallback={<NavLinksFallback />}>
+              <div className="[&_a]:text-[#D6C7C0] [&_a:hover]:text-white [&_a:hover]:bg-white/10">
+                <NavLinks />
+              </div>
+            </Suspense>
+          </nav>
+        </div>
+
+        <Link
+          href="/builder"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#C87D6B] text-[#241C18] text-xs font-bold hover:bg-[#D58C7A] transition-colors"
+        >
+          <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+          New Proposal
+        </Link>
       </div>
     </header>
   );
 }
+

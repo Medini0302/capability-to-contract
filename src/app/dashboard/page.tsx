@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
   RefreshCw,
   FileStack,
+  ShieldAlert,
 } from 'lucide-react';
 
 interface RawProposal {
@@ -40,6 +41,7 @@ interface BuyerSummary {
   clientEmail: string;
   proposalCount: number;
   sealedCount: number;
+  tamperedCount: number;
   totalValue: number;
   sealedValue: number;
 }
@@ -51,6 +53,7 @@ interface ProposalSummaryItem {
   clientEmail: string;
   amount: number;
   isSigned: boolean;
+  isTampered: boolean;
   statusLabel: string;
   dealRoomId: string | null;
   signedAt: string | null;
@@ -151,9 +154,11 @@ export default function DashboardPage() {
     const items: ProposalSummaryItem[] = proposals.map((raw) => {
       const norm = normalizeProposal(raw);
       const matchedRoom = roomByProposalId.get(raw.id);
+      const isTampered = norm.status.toLowerCase() === 'tampered';
       const isSigned =
-        Boolean(matchedRoom?.otp_verified) ||
-        norm.status.toLowerCase() === 'signed';
+        !isTampered &&
+        (Boolean(matchedRoom?.otp_verified) ||
+          norm.status.toLowerCase() === 'signed');
 
       return {
         id: norm.id,
@@ -162,7 +167,12 @@ export default function DashboardPage() {
         clientEmail: norm.clientEmail,
         amount: norm.amount,
         isSigned,
-        statusLabel: isSigned ? 'Signed & Sealed' : norm.status,
+        isTampered,
+        statusLabel: isTampered
+          ? 'Tampered — Hash Mismatch'
+          : isSigned
+          ? 'Signed & Sealed'
+          : norm.status,
         dealRoomId: matchedRoom?.id ?? null,
         signedAt: matchedRoom?.signed_at ?? null,
         createdAt: norm.createdAt,
@@ -173,7 +183,9 @@ export default function DashboardPage() {
     const signedValue = items
       .filter((i) => i.isSigned)
       .reduce((sum, i) => sum + i.amount, 0);
-    const pendingValue = Math.max(0, totalPipeline - signedValue);
+    const pendingValue = items
+      .filter((i) => !i.isSigned && !i.isTampered)
+      .reduce((sum, i) => sum + i.amount, 0);
 
     const buyerMap = new Map<string, BuyerSummary>();
     for (const item of items) {
@@ -183,6 +195,7 @@ export default function DashboardPage() {
         clientEmail: item.clientEmail,
         proposalCount: 0,
         sealedCount: 0,
+        tamperedCount: 0,
         totalValue: 0,
         sealedValue: 0,
       };
@@ -191,6 +204,9 @@ export default function DashboardPage() {
       if (item.isSigned) {
         existing.sealedCount += 1;
         existing.sealedValue += item.amount;
+      }
+      if (item.isTampered) {
+        existing.tamperedCount += 1;
       }
       if (!existing.clientEmail && item.clientEmail) {
         existing.clientEmail = item.clientEmail;
@@ -204,7 +220,11 @@ export default function DashboardPage() {
 
     const totalProposalsCount = items.length;
     const signedCount = items.filter((i) => i.isSigned).length;
-    const openProposalsCount = Math.max(0, totalProposalsCount - signedCount);
+    const tamperedCount = items.filter((i) => i.isTampered).length;
+    const openProposalsCount = Math.max(
+      0,
+      totalProposalsCount - signedCount - tamperedCount
+    );
 
     return {
       totalPipeline,
@@ -213,6 +233,7 @@ export default function DashboardPage() {
       totalProposalsCount,
       openProposalsCount,
       signedCount,
+      tamperedCount,
       buyers,
       items,
     };
@@ -226,7 +247,7 @@ export default function DashboardPage() {
             Deal Flow &amp; Buyer Money Overview
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Overall proposal counts, sealed vs. pending status, and total buyer money in INR.
+            Overall proposal counts, SHA-256 tamper alerts, and total buyer money in INR.
           </p>
         </div>
         <div className="flex items-center gap-3">
@@ -262,6 +283,18 @@ export default function DashboardPage() {
 
       {!loading && !error && (
         <>
+          {/* Tamper Alert Banner */}
+          {stats.tamperedCount > 0 && (
+            <div className="bg-red-50 border border-red-300 rounded-2xl p-4 flex items-center gap-3 text-red-800">
+              <ShieldAlert className="w-5 h-5 text-red-600 shrink-0" />
+              <p className="text-sm font-semibold">
+                Security Alert: {stats.tamperedCount}{' '}
+                {stats.tamperedCount === 1 ? 'contract has' : 'contracts have'} failed SHA-256
+                integrity verification and been excluded from verified revenue.
+              </p>
+            </div>
+          )}
+
           {/* Top KPI Cards */}
           <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
@@ -287,7 +320,7 @@ export default function DashboardPage() {
                 {formatINR(stats.signedValue)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                {stats.signedCount} sealed {stats.signedCount === 1 ? 'deal' : 'deals'}
+                {stats.signedCount} verified {stats.signedCount === 1 ? 'deal' : 'deals'}
               </p>
             </div>
 
@@ -314,7 +347,13 @@ export default function DashboardPage() {
                 {stats.totalProposalsCount}
               </p>
               <p className="text-xs text-slate-500 mt-1">
-                {stats.buyers.length} {stats.buyers.length === 1 ? 'buyer' : 'buyers'} total
+                {stats.tamperedCount > 0 ? (
+                  <span className="text-red-600 font-semibold">
+                    {stats.tamperedCount} tampered
+                  </span>
+                ) : (
+                  `${stats.buyers.length} ${stats.buyers.length === 1 ? 'buyer' : 'buyers'} total`
+                )}
               </p>
             </div>
           </section>
@@ -356,6 +395,11 @@ export default function DashboardPage() {
                         </td>
                         <td className="py-3.5 px-4 text-slate-700">
                           {buyer.sealedCount}/{buyer.proposalCount} sealed
+                          {buyer.tamperedCount > 0 && (
+                            <span className="ml-2 text-xs font-semibold text-red-600">
+                              ({buyer.tamperedCount} tampered)
+                            </span>
+                          )}
                         </td>
                         <td className="py-3.5 px-4 font-bold text-slate-900">
                           {formatINR(buyer.totalValue)}
@@ -380,7 +424,7 @@ export default function DashboardPage() {
                   All Proposals Created ({stats.totalProposalsCount} Overall)
                 </h2>
                 <p className="text-sm text-slate-600">
-                  Complete table of every proposal created, its buyer, status, INR value, and Deal Room link.
+                  Complete table of every proposal created, its buyer, integrity status, INR value, and Deal Room link.
                 </p>
               </div>
               <div className="inline-flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-xs font-semibold text-slate-700">
@@ -389,6 +433,12 @@ export default function DashboardPage() {
                 <span className="text-emerald-700">Sealed: {stats.signedCount}</span>
                 <span>•</span>
                 <span className="text-amber-700">Open: {stats.openProposalsCount}</span>
+                {stats.tamperedCount > 0 && (
+                  <>
+                    <span>•</span>
+                    <span className="text-red-700">Tampered: {stats.tamperedCount}</span>
+                  </>
+                )}
               </div>
             </div>
 
@@ -409,7 +459,10 @@ export default function DashboardPage() {
                   </thead>
                   <tbody className="divide-y divide-slate-100 bg-white">
                     {stats.items.map((item, idx) => (
-                      <tr key={item.id} className="hover:bg-slate-50/60">
+                      <tr
+                        key={item.id}
+                        className={item.isTampered ? 'bg-red-50/40' : 'hover:bg-slate-50/60'}
+                      >
                         <td className="py-3.5 px-4 font-mono text-xs text-slate-500">
                           {idx + 1}
                         </td>
@@ -425,7 +478,9 @@ export default function DashboardPage() {
                         <td className="py-3.5 px-4">
                           <span
                             className={`inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full ${
-                              item.isSigned
+                              item.isTampered
+                                ? 'bg-red-100 text-red-700'
+                                : item.isSigned
                                 ? 'bg-emerald-100 text-emerald-700'
                                 : 'bg-amber-100 text-amber-700'
                             }`}

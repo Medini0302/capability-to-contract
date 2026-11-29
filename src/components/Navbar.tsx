@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ShieldCheck } from 'lucide-react';
@@ -10,9 +11,52 @@ const NAV_STEPS = [
   { href: '/dashboard', label: '3. Dashboard' },
 ];
 
-export default function Navbar() {
+function NavLinks() {
   const pathname = usePathname();
 
+  return (
+    <>
+      {NAV_STEPS.map((step) => {
+        const isActive =
+          step.href === '/'
+            ? pathname === '/'
+            : pathname?.startsWith(step.href);
+
+        return (
+          <Link
+            key={step.href}
+            href={step.href}
+            className={`px-3.5 py-2 rounded-xl font-medium transition ${
+              isActive
+                ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+            }`}
+          >
+            {step.label}
+          </Link>
+        );
+      })}
+    </>
+  );
+}
+
+function NavLinksFallback() {
+  return (
+    <>
+      {NAV_STEPS.map((step) => (
+        <Link
+          key={step.href}
+          href={step.href}
+          className="px-3.5 py-2 rounded-xl font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+        >
+          {step.label}
+        </Link>
+      ))}
+    </>
+  );
+}
+
+export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 bg-white/90 backdrop-blur border-b border-slate-200">
       <div className="max-w-6xl mx-auto px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
@@ -27,26 +71,9 @@ export default function Navbar() {
         </Link>
 
         <nav className="flex flex-wrap items-center gap-2 text-sm">
-          {NAV_STEPS.map((step) => {
-            const isActive =
-              step.href === '/'
-                ? pathname === '/'
-                : pathname.startsWith(step.href);
-
-            return (
-              <Link
-                key={step.href}
-                href={step.href}
-                className={`px-3.5 py-2 rounded-xl font-medium transition ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700 font-semibold border border-indigo-200'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                {step.label}
-              </Link>
-            );
-          })}
+          <Suspense fallback={<NavLinksFallback />}>
+            <NavLinks />
+          </Suspense>
 
           <Link
             href="/builder"
